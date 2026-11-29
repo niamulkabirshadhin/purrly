@@ -11,8 +11,8 @@ Phone numbers are shown only to the people allowed to see them.
 
 | Member | Student ID | GitHub | Contribution |
 |---|---|---|---|
-| Md. Niamul Kabir Shadin | 232-35-455 | [@github-username] | [Niamul writes his own work here] |
-| Md. Sanjid Reza | 232-35-272 | [@github-username] | [Sanjid writes his own work here] |
+| Md. Niamul Kabir Shadin | 232-35-455 | niamulkabirshadhin | [Niamul writes his own work here] |
+| Md. Sanjid Reza | 232-35-272 | sanjidreza | [Sanjid writes his own work here] |
 
 Every change is recorded in the Git history (`git log`, or the **Commits** and **Insights → Contributors** pages on GitHub).
 The day-by-day work is in [JOURNAL.md](JOURNAL.md) and is mirrored in our Notion page: [PASTE NOTION LINK HERE].
