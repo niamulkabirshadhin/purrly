@@ -1,0 +1,144 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn()   { return request.auth != null; }
+    function me()         { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function active()     { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && me().enabled == true; }
+    function isAdmin()    { return active() && me().role == 'admin'; }
+    function isOwner()    { return active() && me().role == 'owner'; }
+    function isApprovedVet() { return active() && me().role == 'vet' && me().vetStatus == 'approved'; }
+    function petOwnerId(petId) { return get(/databases/$(database)/documents/pets/$(petId)).data.ownerId; }
+    function ownsPet(petId)    { return active() && petOwnerId(petId) == request.auth.uid; }
+    function reqData(rid) { return get(/databases/$(database)/documents/requests/$(rid)).data; }
+    function accepted(rid) {
+      return exists(/databases/$(database)/documents/requests/$(rid)/responses/$(request.auth.uid))
+        && get(/databases/$(database)/documents/requests/$(rid)/responses/$(request.auth.uid)).data.status == 'accepted';
+    }
+
+    // ---------- users ----------
+    match /users/{uid} {
+      allow get: if signedIn() && (uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      // FR-01: owners and vets register themselves. Nobody can create an admin or approve themselves.
+      allow create: if signedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'district', 'role', 'regNo', 'vetStatus', 'enabled', 'createdAt'])
+        && request.resource.data.role in ['owner', 'vet']
+        && request.resource.data.enabled == true
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2
+        && request.auth.token.email == request.resource.data.phone + '@phone.purrly.app'
+        && (request.resource.data.role == 'vet'
+              ? (request.resource.data.vetStatus == 'pending' && request.resource.data.regNo is string && request.resource.data.regNo.size() > 0)
+              : !('vetStatus' in request.resource.data));
+      // FR-19: only admins change vet status or enable/disable accounts
+      allow update: if isAdmin() && resource.data.role != 'admin'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vetStatus', 'enabled']);
+    }
+
+    // ---------- pets and vaccines (FR-04 .. FR-06, FR-18) ----------
+    match /pets/{petId} {
+      allow get: if active() && (resource.data.ownerId == request.auth.uid || isApprovedVet() || isAdmin());
+      allow list: if active() && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner() && petId.matches('PET-[0-9]{4,}')
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['ownerId', 'ownerName', 'ownerDistrict', 'name', 'species', 'dob', 'createdAt'])
+        && request.resource.data.species in ['dog', 'cat', 'cow', 'goat', 'bird', 'horse', 'other'];
+      allow update: if active() && resource.data.ownerId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'species', 'dob']);
+      allow delete: if active() && resource.data.ownerId == request.auth.uid;
+
+      match /vaccines/{vid} {
+        allow read: if active() && (ownsPet(petId) || isApprovedVet() || isAdmin());
+        // owners add records as Unverified only
+        allow create: if ownsPet(petId) && request.resource.data.status == 'unverified'
+          && request.resource.data.keys().hasOnly(['name', 'given', 'due', 'status', 'createdAt']);
+        allow update:
+          // owner edits an Unverified record (Verified records are read-only)
+          if (ownsPet(petId) && resource.data.status == 'unverified' && request.resource.data.status == 'unverified'
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'given', 'due']))
+          // approved vet verifies, changing nothing but the verification fields
+          || (isApprovedVet() && resource.data.status == 'unverified' && request.resource.data.status == 'verified'
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'verifiedBy', 'verifiedById', 'verifiedAt'])
+                && request.resource.data.verifiedById == request.auth.uid && request.resource.data.verifiedBy == me().name);
+        // Verified records can only go away together with their pet
+        allow delete: if ownsPet(petId)
+          && (resource.data.status == 'unverified' || !existsAfter(/databases/$(database)/documents/pets/$(petId)));
+      }
+    }
+
+    // Pet ID counter: only ever goes up by one (never reused)
+    match /meta/counters {
+      allow read: if active();
+      allow write: if isOwner() && request.resource.data.keys().hasOnly(['petSeq'])
+        && request.resource.data.petSeq == (resource == null ? 1 : resource.data.petSeq + 1);
+    }
+
+    // Admin-editable limits (FR-10, FR-17)
+    match /meta/settings {
+      allow read: if active();
+      allow write: if isAdmin();
+    }
+
+    // ---------- donors (FR-10, FR-11) ----------
+    match /donors/{petId} {
+      allow read: if active();   // no phone numbers here, only district and species so requests can find donors
+      allow create, update: if ownsPet(petId) && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.species in ['dog', 'cat']
+        && get(/databases/$(database)/documents/pets/$(petId)).data.species == request.resource.data.species;
+      allow delete: if ownsPet(petId);
+    }
+
+    // ---------- urgent requests (FR-12 .. FR-17) ----------
+    match /requests/{rid} {
+      allow read: if active();
+      allow create: if (isOwner() || isApprovedVet())
+        && request.resource.data.requesterId == request.auth.uid && request.resource.data.status == 'open'
+        && request.resource.data.species in ['dog', 'cat'];
+      allow update: if active() && (resource.data.requesterId == request.auth.uid || isAdmin())
+        && request.resource.data.status == 'closed'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'closedAt']);
+      allow delete: if isAdmin();
+
+      // FR-16: the requester's phone is readable only by the requester, an admin, or a donor who accepted
+      match /private/{doc} {
+        allow read: if active() && (isAdmin() || reqData(rid).requesterId == request.auth.uid || accepted(rid));
+        allow create: if active() && getAfter(/databases/$(database)/documents/requests/$(rid)).data.requesterId == request.auth.uid
+          && request.resource.data.requesterId == request.auth.uid;
+        allow delete: if isAdmin();
+      }
+
+      // donor answers: readable by the donor, the requester and admins; the donor's phone is stored here
+      match /responses/{responder} {
+        allow read: if active() && (responder == request.auth.uid || isAdmin() || reqData(rid).requesterId == request.auth.uid);
+        allow create, update: if isOwner() && responder == request.auth.uid
+          && reqData(rid).requesterId != request.auth.uid && reqData(rid).status == 'open'
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.ownerPhone == me().phone
+          && (request.resource.data.status == 'declined'
+              || (request.resource.data.status == 'accepted'
+                  && get(/databases/$(database)/documents/donors/$(request.resource.data.petId)).data.ownerId == request.auth.uid
+                  && get(/databases/$(database)/documents/donors/$(request.resource.data.petId)).data.active == true
+                  && get(/databases/$(database)/documents/donors/$(request.resource.data.petId)).data.species == reqData(rid).species));
+        allow delete: if isAdmin();
+      }
+    }
+
+    // ---------- notifications (FR-07, FR-09) ----------
+    match /notifications/{nid} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      // anyone signed in may alert another user; the document id is deterministic so duplicates are refused
+      allow create: if active() && request.resource.data.read == false
+        && request.resource.data.type in ['reminder', 'urgent', 'accepted', 'closed', 'verified', 'vet']
+        && request.resource.data.keys().hasOnly(['userId', 'type', 'title', 'body', 'key', 'vaccineId', 'read', 'createdAt']);
+      allow update: if signedIn() && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // ---------- audit log (FR-19) ----------
+    match /auditLogs/{id} {
+      allow read, create: if isAdmin();
+    }
+  }
+}
