@@ -1,7 +1,7 @@
 # Purrly: Pet Health Passport and Urgent Blood Donation
 
 > Capstone project, Software Engineering, Daffodil International University
-> **Live website:** [PASTE YOUR LIVE LINK HERE, e.g. https://your-username.github.io/purrly/](https://your-username.github.io/purrly/)
+> **Live website:** ( https://niamulkabirshadhin.github.io/purrly/login.html )
 
 Purrly lets pet owners keep every animal's vaccine history in one passport, lets approved veterinarians verify the records,
 sends in-app reminders three days before a booster is due, and helps clinics find blood donors (dogs and cats) quickly.
