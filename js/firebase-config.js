@@ -1,14 +1,10 @@
-/* Paste your Firebase web app config here (Firebase console > Project settings > Your apps > Web app).
-   While this is null, the site runs in DEMO MODE: an in-browser fake Firebase with sample data, so you can try everything offline. */
-window.PURRLY_FIREBASE = null;
 
-/* Example:
 window.PURRLY_FIREBASE = {
-  apiKey: "AIza...",
-  authDomain: "your-project.firebaseapp.com",
-  projectId: "your-project",
-  storageBucket: "your-project.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef"
+  apiKey: "AIzaSyBOsanpCK2N3SYkSNLUHfqkTRhTWN4uTEo",
+  authDomain: "purrly-3b134.firebaseapp.com",
+  projectId: "purrly-3b134",
+  storageBucket: "purrly-3b134.firebasestorage.app",
+  messagingSenderId: "490366407676",
+  appId: "1:490366407676:web:10e8110c1c170496db5879"
 };
-*/
+
