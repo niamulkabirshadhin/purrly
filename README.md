@@ -12,7 +12,7 @@ Phone numbers are shown only to the people allowed to see them.
 | Member | Student ID | GitHub | Role |
 |---|---|---|---|
 | Md. Niamul Kabir Shadin | 232-35-455 | [@niamulkabirshadhin](https://github.com/niamulkabirshadhin) | Owner side, UI design, hosting |
-| Md. Sanjid Reza | 232-35-272 | [@sanjidreza](https://github.com/sanjidreza) | Blood donation, vet, admin, security rules, testing |
+| Md. Sanjid Reza | 232-35-272 | [@sanjidreza31](https://github.com/sanjidreza31) | Blood donation, vet, admin, security rules, testing |
 
 ### Md. Niamul Kabir Shadin (232-35-455)
 - Registration and login: `login.html`; phone number to login ID, 5-failure / 15-minute lock
