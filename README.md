@@ -1,7 +1,7 @@
 # Purrly: Pet Health Passport and Urgent Blood Donation
 
 > Capstone project, Software Engineering, Daffodil International University
-> **Live website:** [PASTE YOUR LIVE LINK HERE, e.g. https://your-username.github.io/purrly/](https://your-username.github.io/purrly/)
+> **Live website:** ( https://niamulkabirshadhin.github.io/purrly/login.html )
 
 Purrly lets pet owners keep every animal's vaccine history in one passport, lets approved veterinarians verify the records,
 sends in-app reminders three days before a booster is due, and helps clinics find blood donors (dogs and cats) quickly.
@@ -12,7 +12,7 @@ Phone numbers are shown only to the people allowed to see them.
 | Member | Student ID | GitHub | Role |
 |---|---|---|---|
 | Md. Niamul Kabir Shadin | 232-35-455 | [@niamulkabirshadhin](https://github.com/niamulkabirshadhin) | Owner side, UI design, hosting |
-| Md. Sanjid Reza | 232-35-272 | [@sanjidreza](https://github.com/sanjidreza) | Blood donation, vet, admin, security rules, testing |
+| Md. Sanjid Reza | 232-35-272 | [@sanjidreza31](https://github.com/sanjidreza31) | Blood donation, vet, admin, security rules, testing |
 
 ### Md. Niamul Kabir Shadin (232-35-455)
 - Registration and login: `login.html`; phone number to login ID, 5-failure / 15-minute lock
