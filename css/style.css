@@ -186,3 +186,12 @@ input.bad,select.bad{border-color:var(--red)}
   .blob.pink{width:240px;height:240px;left:-130px;top:-140px}.blob.teal{width:220px;height:220px;right:-110px;top:-110px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* password show/hide and forgot link */
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:72px}
+.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--blue);font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;padding:6px 8px;border-radius:8px}
+.pw-toggle:hover{background:rgba(0,0,0,.06)}
+.pw-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.forgot{margin:6px 0 0;text-align:right;font-size:.88rem}
+.forgot a{color:var(--blue);font-weight:700}

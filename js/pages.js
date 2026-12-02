@@ -27,7 +27,8 @@
             ${signup ? `<label for="f-name">Full name</label><input id="f-name" name="name" type="text" placeholder="Your name" autocomplete="name">` : ''}
             <label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" placeholder="+880 | 01XXXXXXXXX" autocomplete="tel">
             ${signup ? `<label for="f-dist">District</label><select id="f-dist" name="district">${districtOptions('', 'Choose your district')}</select>` : ''}
-            <label for="f-pw">Password</label><input id="f-pw" name="password" type="password" placeholder="${signup ? 'At least 8 characters' : 'Your password'}" autocomplete="${signup ? 'new-password' : 'current-password'}">
+            <label for="f-pw">Password</label><div class="pw-wrap"><input id="f-pw" name="password" type="password" placeholder="${signup ? 'At least 8 characters' : 'Your password'}" autocomplete="${signup ? 'new-password' : 'current-password'}"><button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password" aria-pressed="false">Show</button></div>
+            ${signup ? '' : '<p class="forgot"><a href="#" id="forgot">Forgot password?</a></p>'}
             ${signup ? `<label>I am a</label><div class="seg"><button type="button" class="chip ${role === 'owner' ? 'on' : ''}" data-r="owner">Pet owner</button><button type="button" class="chip ${role === 'vet' ? 'on' : ''}" data-r="vet">Vet</button></div>
               ${role === 'vet' ? `<label for="f-reg">Registration number</label><input id="f-reg" name="regNo" type="text" placeholder="e.g. BVC-12345">` : ''}
               <p class="hint">Vets also enter a registration number. An admin approves vets before they can verify records.</p>` : ''}
@@ -35,6 +36,8 @@
             <div style="margin-top:20px"><button class="btn primary" type="submit">${signup ? 'Create account' : 'Log in'}</button></div>
           </form>
           ${P.isMock ? `<div class="demo"><b>Demo mode</b> (no Firebase project connected; data stays in this browser)<br>Owner <code>01711111111</code> [pass1234] · Vet <code>01822222222</code> [pass1234] · Admin <code>01933333333</code> [admin1234]</div>` : ''}</div></div>`;
+        $('#pwToggle').onclick = () => { const i = $('#f-pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; const b = $('#pwToggle'); b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); };
+        const fg = $('#forgot'); if (fg) fg.onclick = e => { e.preventDefault(); modal(`<h2>Forgot your password?</h2><p>Purrly accounts use your phone number, not an email, so we cannot send a reset link.</p><ol class="hint" style="padding-left:18px"><li>Contact the Purrly admin and give your registered phone number.</li><li>The admin removes the old login.</li><li>You then sign up again with the same phone number and a new password.</li></ol><p class="hint">Pets and records added under the old login stay with that login.</p><div class="btns"><button class="btn primary" data-close>OK</button></div>`); };
         $$('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; draw(); });
         $$('[data-r]').forEach(b => b.onclick = () => { role = b.dataset.r; const keep = vals($('#authForm'), ['name', 'phone', 'district', 'password']); draw(); Object.entries(keep).forEach(([k, v]) => { const el = $('[name="' + k + '"]'); if (el) el.value = v; }); });
         $('#authForm').onsubmit = async e => {
