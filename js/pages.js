@@ -184,7 +184,7 @@
         $$('[data-no]').forEach(b => b.onclick = async () => { const x = await P.respond(b.dataset.no, null, 'declined'); x.ok ? toast('Request declined') : toast(x.error, true); list(); });
         $$('[data-close-req]').forEach(b => b.onclick = async () => { if (await confirmBox('Close this request?', 'Donors who accepted will be told the request is closed.', 'Close request')) { const r = await P.closeRequest(b.dataset.closeReq); r.ok ? (toast('Request closed'), list()) : toast(r.error, true); } });
       };
-      $('#rForm').onsubmit = async e => { e.preventDefault(); const f = e.target, r = await busy(f, () => P.createRequest(vals(f, ['species', 'district', 'clinic', 'phone', 'notes']))); if (!r.ok) return fieldErr(f, r); toast('Request posted. ' + r.alerted + ' donor' + (r.alerted === 1 ? '' : 's') + ' alerted.'); $('[name="clinic"]', f).value = ''; $('[name="notes"]', f).value = ''; fieldErr(f, null); list(); };
+      $('#rForm').onsubmit = async e => { e.preventDefault(); const f = e.target, r = await busy(f, () => P.createRequest(vals(f, ['species', 'district', 'clinic', 'phone', 'notes']))); if (!r.ok) return fieldErr(f, r); toast(r.alerted ? 'Request posted. ' + r.alerted + ' donor' + (r.alerted === 1 ? '' : 's') + ' alerted.' : 'Request posted, but no registered ' + f.species + ' donor in that district has been found yet.'); $('[name="clinic"]', f).value = ''; $('[name="notes"]', f).value = ''; fieldErr(f, null); list(); };
       chips(); await list();
     },
 

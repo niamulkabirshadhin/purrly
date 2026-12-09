@@ -101,7 +101,7 @@
   async function notify(userId, type, title, body, key, extra) {
     const ref = key ? col('notifications').doc((userId + '_' + key).replace(/\//g, '_')) : col('notifications').doc();
     if (key && userId === (profile && profile.id) && (await ref.get()).exists) return;
-    try { await ref.set({ userId, type, title, body: body || '', key: key || null, vaccineId: (extra && extra.vaccineId) || null, read: false, createdAt: Date.now() }); } catch (e) { /* already sent */ }
+    try { await ref.set({ userId, type, title, body: body || '', key: key || null, vaccineId: (extra && extra.vaccineId) || null, read: false, createdAt: Date.now() }); } catch (e) { if (e && e.code !== 'permission-denied') console.warn('notify failed', e); }
   }
 
   /* ---------- scheduled work, done when a user opens the site (no server) ---------- */
@@ -388,7 +388,7 @@
 
   window.P = {
     isMock: IS_MOCK, DISTRICTS, SPECIES, today, addDays, fmtDate, age, ago, diffDays,
-    init, me, register, login, logout, reset, notesOf, markRead,
+    init, me, register, login, logout, reset, notesOf, markRead, refreshNotes,
     petsOf, petById, addPet, updatePet, deletePet,
     vaccinesOf, addVaccine, updateVaccine, deleteVaccine, petStatus, remindersFrom, verifyVaccine, vetSearch,
     donorOf, eligibility, registerDonor, withdrawDonor, activeDonorPets,

@@ -69,7 +69,7 @@
       if (opts.roles && !opts.roles.includes(u.role)) { location.replace(HOME[u.role]); return false; }
     }
     const role = u ? u.role : 'guest';
-    const nav = NAVS[role].map(n => `<a href="${u || opts.public ? n[0] : n[0]}" class="${n[2] === opts.page ? 'on' : ''}"${n[2] === opts.page ? ' aria-current="page"' : ''}>${n[1]}</a>`).join('');
+    const nav = !u ? '' : NAVS[role].map(n => `<a href="${u || opts.public ? n[0] : n[0]}" class="${n[2] === opts.page ? 'on' : ''}"${n[2] === opts.page ? ' aria-current="page"' : ''}>${n[1]}</a>`).join('');
     const unread = u ? P.notesOf().filter(n => !n.read).length : 0;
     const right = u ? `
       ${role !== 'admin' ? `<button class="bell" id="bellBtn" aria-label="Notifications" aria-expanded="false">${BELL}${unread ? `<span class="cnt">${unread}</span>` : ''}</button>` : ''}
@@ -78,7 +78,7 @@
       <div class="pop menu" id="userPop" hidden><div class="who">${esc(u.phone)} · ${role === 'owner' ? 'Pet owner' : role === 'vet' ? 'Vet · ' + esc(u.vetStatus) : 'Administrator'}</div><button id="logoutBtn">Log out</button></div>`
       : `<a class="pillbtn" href="login.html">Log in</a>`;
     document.body.insertAdjacentHTML('afterbegin', `<div class="blobs"><div class="blob pink"></div><div class="blob teal"></div></div>
-      <header class="top"><div class="top-in"><a class="logo" href="${HOME[role]}" aria-label="Purrly home">purrly <span>♥</span></a><nav class="nav" aria-label="Main">${nav}</nav><div class="top-r">${right}</div></div></header>`);
+      <header class="top"><div class="top-in"><a class="logo" href="${HOME[role]}" aria-label="Purrly home">purrly <span>♥</span></a>${nav ? `<nav class="nav" aria-label="Main">${nav}</nav>` : ''}<div class="top-r">${right}</div></div></header>`);
     document.body.insertAdjacentHTML('beforeend', `<footer class="foot"><div class="foot-in"><div class="fl">purrly <span>♥</span></div><div>Pet health passport and urgent blood donation</div>${P.isMock ? '<button id="resetBtn" title="Restore the demo data">Reset demo data</button>' : ''}</div></footer>`);
     const rb = $('#resetBtn');
     if (rb) { rb.style.cssText = 'margin-left:auto;background:none;border:0;color:#e9e2f7;text-decoration:underline;cursor:pointer;font:600 .85rem inherit;font-family:inherit';
@@ -91,7 +91,9 @@
         const m = $('#markAll', bp); if (m) m.onclick = () => { P.markRead(u.id); const c = $('.cnt'); if (c) c.remove(); renderBell(); };
       };
       const toggle = (pop, btn) => { const open = pop.hidden; bp.hidden = up.hidden = true; pop.hidden = !open; btn.setAttribute('aria-expanded', open); };
-      const bb = $('#bellBtn'); if (bb) bb.onclick = e => { e.stopPropagation(); renderBell(); toggle(bp, bb); };
+      const bb = $('#bellBtn'); if (bb) bb.onclick = async e => { e.stopPropagation(); await P.refreshNotes(); renderBell(); toggle(bp, bb); };
+      const setCount = () => { const b = $('#bellBtn'); if (!b) return; const n = P.notesOf().filter(x => !x.read).length; let c = $('.cnt', b); if (!n) { if (c) c.remove(); return; } if (!c) { c = document.createElement('span'); c.className = 'cnt'; b.appendChild(c); } c.textContent = n; };
+      if (bb) setInterval(async () => { try { await P.refreshNotes(); setCount(); if (!bp.hidden) renderBell(); } catch (e) { /* offline: try again next time */ } }, 20000);
       $('#userBtn').onclick = e => { e.stopPropagation(); toggle(up, $('#userBtn')); };
       document.addEventListener('click', e => { if (!e.target.closest('.pop')) { bp.hidden = up.hidden = true; } });
       $('#logoutBtn').onclick = async () => { await P.logout(); location.href = 'login.html'; };
