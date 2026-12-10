@@ -14,7 +14,7 @@ Phone numbers are shown only to the people allowed to see them.
 | Md. Niamul Kabir Shadin | 232-35-455 | [@niamulkabirshadhin](https://github.com/niamulkabirshadhin) | Owner side, UI design, hosting |
 | Md. Sanjid Reza | 232-35-272 | [@sanjidreza31](https://github.com/sanjidreza31) | Blood donation, vet, admin, security rules, testing |
 
-### Md. Niamul Kabir Shadin (232-35-455)
+## Md. Niamul Kabir Shadin (232-35-455)
 - Registration and login: `login.html`; phone number to login ID, 5-failure / 15-minute lock
 - Home dashboard: `index.html`
 - My pets: `pets.html`; add, edit and delete pets; unique Pet ID that is never reused
@@ -22,7 +22,7 @@ Phone numbers are shown only to the people allowed to see them.
 - Design and layout: `css/style.css`, `js/ui.js`; mobile-friendly pages, pop-ups and messages
 - Firebase project setup, `js/firebase-config.js`, GitHub repository, GitHub Pages hosting, README, journal and Notion
 
-### Md. Sanjid Reza (232-35-272)
+## Md. Sanjid Reza (232-35-272)
 - Blood donor registration: `donor.html`; six-item eligibility checklist
 - Urgent blood requests: `urgent.html`; create, respond, close; maximum 3 open requests, 48-hour auto-close
 - Vet page: `vet.html`; search by Pet ID and verify vaccine records
